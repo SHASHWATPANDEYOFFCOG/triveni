@@ -14,3 +14,6 @@ web/out/
 .DS_Store
 .qodo/
 data/generated/
+
+# Local runtime state (audit log database, scratch state)
+.triveni/
