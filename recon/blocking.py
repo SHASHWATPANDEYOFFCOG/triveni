@@ -352,17 +352,27 @@ class DenseBlocker:
             return set()
         left_matrix = np.vstack([embed(_text_for(r), self.dim) for r in left])
         right_matrix = np.vstack([embed(_text_for(r), self.dim) for r in right])
-        similarity = left_matrix @ right_matrix.T
+        # Rounded so that last-bit differences between BLAS kernels on different CPUs
+        # cannot reorder two candidates that are, for every practical purpose, tied.
+        similarity = np.round(left_matrix @ right_matrix.T, 9)
 
         k = min(self.top_k, right_matrix.shape[0])
         pairs: set[Pair] = set()
-        # argpartition is O(n) per row where a full sort is O(n log n); at 5,000 rows
+        # Partitioning is O(n) per row where a full sort is O(n log n); at 5,000 rows
         # that is the difference between the blocker being free and being the
-        # bottleneck it exists to remove.
-        top = np.argpartition(-similarity, kth=k - 1, axis=1)[:, :k]
-        for i, row_indices in enumerate(top):
-            for j in row_indices:
-                if similarity[i, j] >= self.min_similarity:
+        # bottleneck it exists to remove. But *which* tied index `argpartition`
+        # returns is unspecified and differs between NumPy's SIMD kernels, and hashed
+        # n-gram embeddings tie constantly (identical narrations embed identically),
+        # so selecting by index made the candidate set - and every metric downstream
+        # of it - depend on the CPU. The k-th largest *value* is unique, so take that,
+        # keep everything strictly above it, and fill the remaining slots from the
+        # tied entries in index order.
+        kth_value = np.partition(similarity, kth=similarity.shape[1] - k, axis=1)[:, -k]
+        for i, row in enumerate(similarity):
+            above = np.flatnonzero(row > kth_value[i])
+            tied = np.flatnonzero(row == kth_value[i])[: k - above.size]
+            for j in (*above, *tied):
+                if row[j] >= self.min_similarity:
                     pairs.add(_ordered(left[i].txn_id, right[int(j)].txn_id))
         return pairs
 
