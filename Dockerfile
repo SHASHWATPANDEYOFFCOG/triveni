@@ -12,7 +12,7 @@ WORKDIR /app
 # Dependency layer first so source edits do not bust the wheel cache.
 COPY pyproject.toml README.md ./
 RUN pip install --no-cache-dir --upgrade pip && \
-    mkdir -p core recon forecast qa api data ingest cli && \
+    mkdir -p core/audit recon forecast qa api data ingest/adapters cli && \
     pip install --no-cache-dir -e .
 
 COPY . .
