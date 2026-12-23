@@ -11,6 +11,11 @@ verifiable audit log.
 
 _Razorpay AI Buildathon 2026 · Track 04 · AI Finance Controller_
 
+[![CI](https://github.com/SHASHWATPANDEYOFFCOG/triveni/actions/workflows/ci.yml/badge.svg)](https://github.com/SHASHWATPANDEYOFFCOG/triveni/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.12+-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-blue)
+
 </div>
 
 ---
