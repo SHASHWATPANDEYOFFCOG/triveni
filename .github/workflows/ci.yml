@@ -49,8 +49,10 @@ jobs:
         run: python -m pytest
       - name: Red-team suite
         run: python tasks.py redteam
-      - name: Audit log verifies
-        run: python tasks.py verify
+      - name: Demo closes a day's books, and its audit log verifies
+        run: |
+          python tasks.py demo
+          python tasks.py verify
 
   docker:
     name: Docker image builds and serves /health
