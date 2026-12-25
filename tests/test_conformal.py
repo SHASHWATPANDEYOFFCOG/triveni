@@ -81,10 +81,15 @@ def test_the_coverage_table_reports_realised_beside_nominal(real_observations) -
         assert "reported, not hidden" in table
 
 
-def test_a_single_split_may_breach_and_that_is_not_a_bug(real_observations) -> None:
+def test_a_single_split_may_breach_and_that_is_not_a_bug() -> None:
     """Documented explicitly, because the alternative is someone later 'fixing' a
-    correct implementation to make one number look tidy."""
-    rows, _table = validate_guarantee(real_observations, trials=40)
+    correct implementation to make one number look tidy.
+
+    Run on the synthetic fixture rather than the seed: whether the seed happens to
+    breach on some split is a property of that data (it currently does not), while
+    "individual splits may exceed alpha and the mean still holds" is a property of
+    the method, and that is what this test pins."""
+    rows, _table = validate_guarantee(synthetic(400), trials=40)
     breachy = [r for r in rows if r.usable_trials and r.breach_rate > 0]
     assert breachy, "expected at least one alpha where individual splits breach"
     for row in breachy:
