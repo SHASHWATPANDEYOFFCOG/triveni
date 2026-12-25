@@ -80,7 +80,7 @@ than a claim: **13 of 536 rows ever reach a model — 2.4%**, at 39 calls
   `recon/subsetsum.py` (meet-in-the-middle + CP-SAT, proven optimal). A test asserts the
   model output cannot influence a match.
 - **Fees are algebra.** `recon/waterfall.py` with rates *fitted* by robust NNLS
-  (`recon/fees.py`), R² 0.907 — not hard-coded. GST on the fee, never on the sale.
+  (`recon/fees.py`), R² 0.911 — not hard-coded. GST on the fee, never on the sale.
 - **The threshold is calibrated.** `core/conformal.py:145`, with the finite-sample
   correction that makes it a bound, and `assumption_report()` naming exchangeability as
   the thing reconciliation data breaks.
@@ -363,7 +363,7 @@ does.** Closing that gap properly needs a headless browser, which
 **4 / 5 · 4 / 5 · 5 / 5 · 5 / 5**, and 4/5 on craft.
 
 The strongest thing here is that the interesting numbers are the *unflattering* ones and
-they are all on the page: recall is 82.90% and not hidden behind the 95.34% match rate;
+they are all on the page: recall is 82.08% and not hidden behind the 95.34% match rate;
 α=2% breaches on a single split; forecast coverage realises 88.1% against a 90% nominal;
 `seasonal_drift` loses to the naive baseline; the cost model's own verdict on an early
 fixture was that automation lost to a spreadsheet.

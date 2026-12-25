@@ -20,18 +20,18 @@ export const METRICS = {
   rowsIngested: { value: 536, decimals: 0, suffix: "" },
   /** match_rate — 0.953358 % */
   matchRate: { value: 95.34, decimals: 2, suffix: "%" },
-  /** precision — 0.980583 % */
-  precision: { value: 98.06, decimals: 2, suffix: "%" },
-  /** recall — 0.829001 % */
-  recall: { value: 82.90, decimals: 2, suffix: "%" },
-  /** f1 — 0.898443 */
-  f1: { value: 0.8984, decimals: 4, suffix: "" },
-  /** auto_post_coverage — 0.728155 % */
-  autoPostCoverage: { value: 72.82, decimals: 2, suffix: "%" },
+  /** precision — 0.970874 % */
+  precision: { value: 97.09, decimals: 2, suffix: "%" },
+  /** recall — 0.820793 % */
+  recall: { value: 82.08, decimals: 2, suffix: "%" },
+  /** f1 — 0.889548 */
+  f1: { value: 0.8895, decimals: 4, suffix: "" },
+  /** auto_post_coverage — 0.880259 % */
+  autoPostCoverage: { value: 88.03, decimals: 2, suffix: "%" },
   /** auto_post_precision — 1.000000 % */
   autoPostPrecision: { value: 100.00, decimals: 2, suffix: "%" },
-  /** conformal_threshold — 0.954800 */
-  conformalThreshold: { value: 0.9548, decimals: 4, suffix: "" },
+  /** conformal_threshold — 0.875300 */
+  conformalThreshold: { value: 0.8753, decimals: 4, suffix: "" },
   /** conformal_nominal_bound — 0.010000 % */
   nominalBound: { value: 1.00, decimals: 2, suffix: "%" },
   /** conformal_realised_error — 0.000000 % */
@@ -50,10 +50,10 @@ export const METRICS = {
   truePairs: { value: 731, decimals: 0, suffix: "" },
   /** corrupt_rows — 2.000000 n */
   corruptRows: { value: 2, decimals: 0, suffix: "" },
-  /** cost_of_being_wrong — 885000.000000 INR */
-  costOfBeingWrong: { value: 885000, decimals: 0, suffix: "" },
-  /** saved_vs_manual — 523000.000000 INR */
-  savedVsManual: { value: 523000, decimals: 0, suffix: "" },
+  /** cost_of_being_wrong — 715000.000000 INR */
+  costOfBeingWrong: { value: 715000, decimals: 0, suffix: "" },
+  /** saved_vs_manual — 429000.000000 INR */
+  savedVsManual: { value: 429000, decimals: 0, suffix: "" },
   /** unexplained_amount — 267710.000000 INR */
   unexplainedAmount: { value: 267710, decimals: 0, suffix: "" },
 };

@@ -25,3 +25,4 @@ number got worse. Rule A.6: if a metric regresses after a change, it is reported
 | seed | M10 | 535 | 95.51% | 97.73% | 82.63% | ₹2,021.31 | 5.00% | digest 2080b26d |
 | seed | M11 | 536 | 95.34% | 98.06% | 82.90% | ₹2,677.10 | 4.76% | digest c5653fbf |
 | seed | M12 | 536 | 95.34% | 98.06% | 82.90% | ₹2,677.10 | 4.76% | digest c5653fbf |
+| seed | M12.1 | 536 | 95.34% | 97.09% | 82.08% | ₹2,677.10 | 4.76% | digest c5653fbf |

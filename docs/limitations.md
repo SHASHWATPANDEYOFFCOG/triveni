@@ -31,11 +31,11 @@ perfect while proving nothing.
 
 ## Accuracy, stated as it is
 
-- **Recall is 82.90%, not 99%.** 68 payments the solver could not attribute became
+- **Recall is 82.08%, not 99%.** 68 payments the solver could not attribute became
   `missing_in_bank` exceptions rather than being forced into a group. That is the design
   working — a forced match is a false match and costs ~15× a missed one — but it is a real
   ceiling and it is not hidden behind the 95.34% match rate.
-- **Precision is 98.06% overall**, 100% on the subset posted unsupervised. The gap is the
+- **Precision is 97.09% overall**, 100% on the subset posted unsupervised. The gap is the
   point of the conformal threshold.
 - **`unexplained_amount` is ₹2,677.10**, not zero. All 16 settlements balance, but bank
   credits outside any settlement group remain unattributed.

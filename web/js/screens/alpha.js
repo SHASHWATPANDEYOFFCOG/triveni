@@ -12,9 +12,9 @@
  * here is interpolated between two anchors, which is why the curve has a visible
  * step in it rather than the smooth trade-off a made-up version would draw.
  *
- * **The step is the finding.** Below alpha ~1.2% the threshold sits high, admits
- * about seven claims in ten, and realises ZERO errors on the held-out split. Above
- * ~1.6% it drops, admits everything, and the cost multiplies. There is no smooth
+ * **The step is the finding.** Below alpha ~3% the threshold sits high, admits
+ * nearly nine claims in ten, and realises ZERO errors on the held-out split. Above
+ * ~4% it drops, admits everything, and the cost multiplies. There is no smooth
  * middle because the score distribution has no mass there - and a judge dragging
  * across that jump is seeing the actual operating decision, not a UI flourish.
  */

@@ -68,17 +68,18 @@ On Windows without GNU make, `make.cmd` is an identical entry point, or call
 ## What it measurably does
 
 Measured on the committed 536-row seed. `make eval` regenerates all of it and produces a
-**byte-identical `metrics.json`** across processes and across `PYTHONHASHSEED` values.
+**byte-identical `metrics.json`** across processes, across `PYTHONHASHSEED` values and across
+operating systems — CI checks the Linux run against the committed figures.
 
 | | | |
 |---|---:|---|
 | rows reconciled in one run | **536** | across three sources in three formats |
 | placed into an accepted match group | **95.34%** | 270 match groups |
-| **posted with no human at all** | **72.82%** | at a *calibrated* confidence ≥ 0.9548 |
-| precision of those unsupervised postings | **100.00%** | 450 claims |
+| **posted with no human at all** | **88.03%** | at a *calibrated* confidence ≥ 0.8753 |
+| precision of those unsupervised postings | **100.00%** | 544 claims |
 | **error realised on held-out data** | **0.00%** | against a promised 1.00% bound |
-| pairwise precision / recall | **98.06% / 82.90%** | over 731 true cross-source pairs |
-| settlements balancing to ₹0 | **16 / 16** | rates fitted, R² 0.907 |
+| pairwise precision / recall | **97.09% / 82.08%** | over 731 true cross-source pairs |
+| settlements balancing to ₹0 | **16 / 16** | rates fitted, R² 0.911 |
 | rupees the waterfall could not explain | **₹2,677.10** | of ₹3,63,433 gross |
 | left for a person | **87** | typed exceptions, each evidenced |
 | rows that ever reach a model | **13 / 536 = 2.4%** | 39 calls — each sampled 3× |
@@ -134,17 +135,17 @@ q̂ = inf { t : R̂(t) ≤ α − (B − α) / n }
 
 | | before (hard-coded 0.90) | after (calibrated at α = 1%) |
 |---|---:|---:|
-| threshold | 0.90 *chosen* | **0.9548 fitted** |
-| auto-post coverage | 41.1% | **72.8%** |
+| threshold | 0.90 *chosen* | **0.8753 fitted** |
+| auto-post coverage | 74.4% | **88.0%** |
 | auto-post precision | 100% | **100%** |
 | realised error, held-out | *not measured* | **0.00%** against a 1.00% bound |
 
-**On a single split, α = 2% breaches** — 2.64% realised against 2.00% promised. That is reported,
-not hidden, and it is not a bug: conformal risk control bounds error *in expectation over the
-draw of the calibration set*, so an individual split can exceed it. `validate_guarantee` re-splits
-40 times, every bound holds on the mean, and the **per-split breach rate is reported too** —
-because "the mean holds and 2% of runs breach" and "the mean holds and 33% breach" are different
-products.
+**A single split proves nothing either way.** Conformal risk control bounds error *in expectation
+over the draw of the calibration set*, so an individual split can exceed its α without anything
+being wrong. On this seed none does — every α up to 2% realises 0.00% on the held-out half — but
+that is a property of this data, not a promise. `validate_guarantee` re-splits 40 times, checks
+every bound on the mean, and reports the **per-split breach rate** alongside it, because "the mean
+holds and 2% of runs breach" and "the mean holds and 33% breach" are different products.
 
 **The assumption, stated plainly.** Conformal prediction requires *exchangeability*, and
 reconciliation data violates it routinely: a gateway changing its settlement schedule shifts the
@@ -185,7 +186,7 @@ stage's contribution real rather than a re-run.
 | 2 · blocking | 5,688 candidate pairs, **reduction ratio 0.9199** against 71,043 comparisons |
 | 3 · Fellegi–Sunter | scored 8 open pairs, linked 1 at ≥ +6.0 bits |
 | 4 · global assignment | +16 — 182 payments attributed via CP-SAT, **proven optimal** |
-| 5 · settlement decomposition | **16/16 waterfalls balance to ₹0**, rates fitted R² 0.907 |
+| 5 · settlement decomposition | **16/16 waterfalls balance to ₹0**, rates fitted R² 0.911 |
 | 6 · residue | 13 rows to a model; 0 denied; the only stage that calls one |
 
 ## The audit log is a Merkle transparency log, not a hash chain
@@ -283,7 +284,7 @@ Kept honestly in [`docs/limitations.md`](docs/limitations.md). The headlines:
 - **The LLM cassettes are synthetic fixtures, not recordings of a live model.** This build has no
   API key, and writing invented outputs into a file labelled "recorded" would be dishonest. Every
   entry is stamped `"source": "synthetic-fixture"` and the gateway says so in its report.
-- **Recall is 82.90%, not 99%.** 68 payments the solver could not attribute became
+- **Recall is 82.08%, not 99%.** 68 payments the solver could not attribute became
   `missing_in_bank` exceptions rather than being forced into a group.
 - **`docker compose up` is written but unverified** — no Docker on the build machine.
 - Forecast coverage realised **88.1% against a 90% nominal** — inside one standard error at n=84,

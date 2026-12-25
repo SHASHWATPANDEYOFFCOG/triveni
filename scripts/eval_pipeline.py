@@ -51,9 +51,9 @@ def evaluate_pipeline(
     """Grade the pipeline, with the auto-post threshold conformally calibrated.
 
     ``alpha`` defaults to 1%, which `scripts/calibrate.py` shows is inside the
-    zero-error region on this dataset: it admits 70.3% of claims at a held-out error
-    of 0.00% and costs Rs 1,800, against Rs 7,600 for the 100%-coverage operating
-    point above the step at alpha=1.6%. Coverage is a means; cost is the objective.
+    zero-error region on this dataset: it admits 87.3% of claims at a held-out error
+    of 0.00% and costs Rs 760, against Rs 8,550 for the 100%-coverage operating
+    point above the step between alpha=3% and 4%. Coverage is a means; cost is the objective.
     """
     """Run the pipeline and grade it, pairwise.
 

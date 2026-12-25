@@ -125,7 +125,7 @@ that quietly marks things reconciled to make its own numbers look good.
 so declining is a modelled option rather than a failure. The auto-post threshold is fitted
 to a *stated* error bound and the realised error on held-out data is reported beside the
 nominal one — including when it breaches. Precision and recall are both published; recall
-is 82.90% and it is not hidden behind the 95.34% match rate. The generator refuses to emit
+is 82.08% and it is not hidden behind the 95.34% match rate. The generator refuses to emit
 a dataset whose own labels do not balance, so the benchmark cannot be quietly bent either.
 
 ## Explicitly out of scope

@@ -405,7 +405,7 @@ Drop in this order. The four money-shots stay:
 - **"AI-powered reconciliation."** The model does the *language*. The matching is a
   solver. Say "an AI finance controller that knows where not to use AI."
 - **"One model call."** It is 13 rows and 39 calls. Say 2.4% of rows, or say both.
-- **"99% accurate."** Precision is 98.06%, recall is 82.90%. Say both or say neither.
+- **"99% accurate."** Precision is 97.09%, recall is 82.08%. Say both or say neither.
 - **"It saves you ₹X."** The cost parameters are illustrative assumptions. Say so in the
   same breath, or don't say the number.
 - **"Watch it reconcile live"** over a cached replay. Either restart the server or say
@@ -422,10 +422,10 @@ Drop in this order. The four money-shots stay:
 | rows reconciled | 536 |
 | match groups | 270 |
 | match rate | 95.34% |
-| precision / recall | 98.06% / 82.90% |
-| auto-post coverage | 72.82% |
+| precision / recall | 97.09% / 82.08% |
+| auto-post coverage | 88.03% |
 | auto-post precision | 100.00% |
-| fitted threshold | 0.9548 |
+| fitted threshold | 0.8753 |
 | realised error vs bound | 0.00% vs 1.00% |
 | exceptions raised | 87 |
 | rows reaching a model | 13 (2.43%), 39 calls |
