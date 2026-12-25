@@ -300,6 +300,21 @@ def _hash_index(token: str, dim: int) -> int:
     return int.from_bytes(hashlib.blake2b(token.encode(), digest_size=4).digest(), "big") % dim
 
 
+def ngram_counts(text: str, dim: int = EMBEDDING_DIM) -> np.ndarray:
+    """Hashed character n-gram counts, as integer-valued float64.
+
+    Kept unnormalised on purpose. Every product and sum of small integers is exact in
+    float64, so a dot product of two count vectors is the same integer whichever order
+    a BLAS kernel adds it up in - which is what makes similarity identical on every CPU.
+    A float32 unit vector is not: its dot products differ in the last bits between
+    machines, and that was enough to change which candidates survived top-k.
+    """
+    vector = np.zeros(dim, dtype=np.float64)
+    for gram in _ngrams(text):
+        vector[_hash_index(gram, dim)] += 1.0
+    return vector
+
+
 def embed(text: str, dim: int = EMBEDDING_DIM) -> np.ndarray:
     """Hashed character n-gram vector, L2-normalised.
 
@@ -307,11 +322,28 @@ def embed(text: str, dim: int = EMBEDDING_DIM) -> np.ndarray:
     for this data: bank narrations differ by truncation, casing and punctuation far
     more often than by wording, and n-grams are robust to exactly that.
     """
-    vector = np.zeros(dim, dtype=np.float32)
-    for gram in _ngrams(text):
-        vector[_hash_index(gram, dim)] += 1.0
-    norm = float(np.linalg.norm(vector))
+    vector = ngram_counts(text, dim)
+    norm = float(np.sqrt(vector @ vector))
     return vector / norm if norm > 0 else vector
+
+
+def cosine_matrix(left: np.ndarray, right: np.ndarray) -> np.ndarray:
+    """Cosine similarity between rows of two count matrices, bit-identical on any CPU.
+
+    The integer dot products are exact (see `ngram_counts`); the remaining square root
+    and division are single IEEE operations, which are correctly rounded everywhere.
+    """
+    dots = left @ right.T
+    left_sq = np.einsum("ij,ij->i", left, left)
+    right_sq = np.einsum("ij,ij->i", right, right)
+    norms = np.sqrt(np.outer(left_sq, right_sq))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.where(norms > 0, dots / norms, 0.0)
+
+
+def cosine(a: str, b: str, dim: int = EMBEDDING_DIM) -> float:
+    """Cosine similarity of two strings' n-gram counts, identical on every machine."""
+    return float(cosine_matrix(ngram_counts(a, dim)[None, :], ngram_counts(b, dim)[None, :])[0, 0])
 
 
 def _text_for(row: CanonicalTxn) -> str:
@@ -350,11 +382,9 @@ class DenseBlocker:
     def _cross(self, left: list[CanonicalTxn], right: list[CanonicalTxn]) -> set[Pair]:
         if not left or not right:
             return set()
-        left_matrix = np.vstack([embed(_text_for(r), self.dim) for r in left])
-        right_matrix = np.vstack([embed(_text_for(r), self.dim) for r in right])
-        # Rounded so that last-bit differences between BLAS kernels on different CPUs
-        # cannot reorder two candidates that are, for every practical purpose, tied.
-        similarity = np.round(left_matrix @ right_matrix.T, 9)
+        left_matrix = np.vstack([ngram_counts(_text_for(r), self.dim) for r in left])
+        right_matrix = np.vstack([ngram_counts(_text_for(r), self.dim) for r in right])
+        similarity = cosine_matrix(left_matrix, right_matrix)
 
         k = min(self.top_k, right_matrix.shape[0])
         pairs: set[Pair] = set()

@@ -407,7 +407,8 @@ def assign_many_to_one(
         for member in bucket.candidate_ids
     )
     # Doubled so the half-weight reward stays in integers, which is what CP-SAT wants.
-    model.minimize(sum(penalties) + pair_penalty - attribution_weight * attribution)
+    objective = sum(penalties) + pair_penalty - attribution_weight * attribution
+    model.minimize(objective)
 
     if hint:
         for bucket in buckets:
@@ -426,6 +427,38 @@ def assign_many_to_one(
     solver.parameters.num_workers = 1
     solver.parameters.random_seed = 20260101
     status = solver.solve(model)
+
+    # Break ties between equally good attributions, deterministically. Swapping two
+    # payments between two settlements often leaves the objective unchanged to the
+    # paisa, and which of those optima CP-SAT reports first depends on the platform
+    # build - so the same data reconciled differently on Linux and Windows. Pin the
+    # objective at its proven optimum and choose among the optima by a fixed
+    # preference. The weights are products of ranks, not sums: under additive weights a
+    # swap scores exactly the same, while a product separates it (rearrangement
+    # inequality). This can only choose between equally optimal answers; it never
+    # trades away objective.
+    if status == cp_model.OPTIMAL:
+        best = round(solver.objective_value)
+        ordered = sorted(buckets, key=lambda b: b.bucket_id)
+        bucket_rank = {b.bucket_id: i for i, b in enumerate(ordered)}
+        member_rank = {m: i for i, m in enumerate(members)}
+        model.add(objective == best)
+        model.clear_hints()  # type: ignore[no-untyped-call]  # ortools ships it unannotated
+        for var in variables.values():
+            model.add_hint(var, solver.value(var))
+        model.minimize(
+            sum(
+                (member_rank[member] + 1) * (bucket_rank[bucket_id] + 1) * var
+                for (member, bucket_id), var in variables.items()
+            )
+        )
+        tie_break = solver.solve(model)
+        if tie_break not in (cp_model.OPTIMAL, cp_model.FEASIBLE):  # pragma: no cover
+            raise InfeasibleAssignment(
+                "CP-SAT lost the optimum it had just proved",
+                status=solver.status_name(tie_break),
+                buckets=len(buckets),
+            )
     elapsed = Decimal(str(round((time.perf_counter() - started) * 1000, 4)))
 
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):

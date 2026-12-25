@@ -49,7 +49,7 @@ from typing import Final
 
 from core.clock import INDIAN_BANK_CALENDAR, SettlementCalendar
 from ingest.canonical import CanonicalTxn, SourceKind, TxnKind
-from recon.blocking import Pair, embed
+from recon.blocking import Pair, cosine
 from recon.normalize import counterparty_tokens, name_key
 
 #: Laplace smoothing on the M-step. Without it, a level that never co-occurs with a
@@ -253,7 +253,7 @@ def _narration_level(left: CanonicalTxn, right: CanonicalTxn) -> Level:
     b = (right.raw_narration or right.counterparty).strip()
     if not a or not b:
         return Level.MISSING
-    similarity = float(embed(a) @ embed(b))  # numpy scalar -> float
+    similarity = cosine(a, b)
     if similarity >= 0.75:
         return Level.STRONG
     if similarity >= 0.40:

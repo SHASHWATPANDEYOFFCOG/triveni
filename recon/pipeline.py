@@ -328,19 +328,26 @@ class ReconConfig:
     band to rounding noise. M10 fits these rates from the batch and reports where the
     card and reality disagree."""
 
-    solver_budget: float = 0.5
+    solver_budget: float = 5.0
     """CP-SAT budget in *deterministic* work units, not seconds.
 
     Two reasons for both halves of that. A wall-clock limit made the answer depend on
     machine speed, and two runs of the same reconciliation returned different
     attributions - fatal for a project whose metrics are meant to be byte-identical.
 
-    And the budget is deliberately *small*. Measured on the seed, precision falls as
-    the budget rises: 0.9169 at 0.5 units, 0.8329 at 2.0. The date-based hint is a very
-    good solution, and given more time the solver walks away from it toward answers
-    with a better objective value and worse actual accuracy. That is not a bug in
-    CP-SAT, it is a reminder that the objective is a proxy for the truth and not the
-    truth - so buying more optimisation of an imperfect proxy is not free."""
+    And the budget is sized to *finish*. A search stopped early returns whatever
+    incumbent it had reached, and how far a given number of work units gets is not
+    identical across OR-Tools builds: at 0.5 units every window proved optimal on
+    Windows while one stopped short on Linux, and the two platforms reconciled the
+    same seed differently. At 5.0 every window is proved optimal on both, and
+    `assign_many_to_one` breaks ties between optima deterministically, so the answer
+    is the optimum rather than wherever the budget ran out.
+
+    (At M9, with an earlier objective, the opposite was measured - precision fell from
+    0.9169 at 0.5 units to 0.8329 at 2.0, because the solver walked away from the
+    date hint toward a better objective and worse accuracy. The objective is a proxy
+    for the truth, and that history is why the figures are re-measured whenever it
+    changes.)"""
 
     attribution_weight: int = 3
     """How much attributing a payment is worth, relative to the unexplained money it
